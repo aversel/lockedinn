@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readly — Your Streak</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0E0C08;--cream:#F7F2E8;--amber:#D4892A;--amber2:#F0A83C;--sage:#3D6B47;--rust:#7A2E1A;--gold:#F5C842}
+body{font-family:'Syne',sans-serif;background:var(--ink);color:var(--cream);overflow-x:hidden}
+
+/* NAV */
+.topnav{position:sticky;top:0;z-index:100;background:rgba(14,12,8,0.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(247,242,232,0.06);padding:0 60px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:900;letter-spacing:-1px;color:var(--cream);text-decoration:none}
+.logo span{color:var(--amber)}
+.nav-links{display:flex;gap:12px}
+.nav-btn{background:rgba(247,242,232,0.06);border:1px solid rgba(247,242,232,0.1);color:rgba(247,242,232,0.6);font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:600;padding:8px 18px;border-radius:100px;cursor:pointer;transition:all 0.15s;text-decoration:none;display:inline-block}
+.nav-btn:hover{background:rgba(247,242,232,0.1);color:var(--cream)}
+.nav-btn.primary{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.nav-btn.primary:hover{background:var(--amber2)}
+.nav-btn:active{transform:scale(0.94)}
+
+/* PROFILE HERO */
+.hero{padding:72px 60px 48px;display:flex;gap:60px;align-items:flex-start}
+.hero-left{flex:1}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--rust));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:2rem;font-weight:700;color:var(--cream);margin-bottom:20px;position:relative}
+.profile-avatar::after{content:'🔥';position:absolute;bottom:-4px;right:-4px;background:var(--ink);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;border:2px solid rgba(247,242,232,0.1)}
+.profile-name{font-family:'Fraunces',serif;font-size:2.8rem;font-weight:700;letter-spacing:-2px;line-height:1.05;margin-bottom:8px}
+.profile-sub{font-size:0.88rem;color:rgba(247,242,232,0.4);margin-bottom:32px}
+.profile-badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{padding:7px 16px;border-radius:100px;font-size:0.75rem;font-weight:700;letter-spacing:0.3px}
+.badge-amber{background:rgba(212,137,42,0.15);border:1px solid rgba(212,137,42,0.3);color:var(--amber)}
+.badge-gold{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);color:var(--gold)}
+.badge-sage{background:rgba(61,107,71,0.15);border:1px solid rgba(61,107,71,0.3);color:#6DBF7E}
+.badge-cream{background:rgba(247,242,232,0.07);border:1px solid rgba(247,242,232,0.12);color:rgba(247,242,232,0.6)}
+
+/* STREAK HERO CARD */
+.streak-card{background:linear-gradient(135deg,#1A1208,#2A1E0A);border:1px solid rgba(212,137,42,0.25);border-radius:28px;padding:40px;text-align:center;min-width:280px;position:relative;overflow:hidden}
+.streak-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(212,137,42,0.15),transparent 65%)}
+.streak-fire{font-size:3.5rem;margin-bottom:12px;display:block}
+.streak-num{font-family:'Fraunces',serif;font-size:6rem;font-weight:900;color:var(--amber);line-height:1;display:block}
+.streak-label{font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:rgba(247,242,232,0.3);margin-bottom:28px;display:block}
+.streak-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-cell{height:10px;border-radius:3px;background:rgba(247,242,232,0.07)}
+.day-cell.done{background:var(--amber)}
+.day-cell.today{background:var(--amber);box-shadow:0 0 8px rgba(212,137,42,0.6)}
+.day-cell-label{font-size:0.55rem;text-align:center;color:rgba(247,242,232,0.2);margin-top:4px;letter-spacing:0.5px;font-family:'Syne',sans-serif}
+
+/* STATS GRID */
+.stats-section{padding:0 60px 48px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:rgba(247,242,232,0.04);border:1px solid rgba(247,242,232,0.07);border-radius:20px;padding:28px 24px;cursor:default;transition:all 0.15s}
+.stat-card:hover{background:rgba(247,242,232,0.07);transform:translateY(-3px)}
+.stat-icon{font-size:1.5rem;margin-bottom:14px;display:block}
+.stat-n{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:700;color:var(--amber);line-height:1;margin-bottom:4px}
+.stat-l{font-size:0.72rem;color:rgba(247,242,232,0.3);letter-spacing:0.5px;text-transform:uppercase}
+
+/* HABIT BUILDER SECTION */
+.habit-section{padding:0 60px 60px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.sec-title{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;letter-spacing:-0.5px}
+.sec-count{font-size:0.78rem;color:rgba(247,242,232,0.3)}
+
+.habit-dashboard{background:rgba(247,242,232,0.03);border:1px solid rgba(247,242,232,0.07);border-radius:24px;padding:36px;position:relative;overflow:hidden}
+.habit-dashboard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--amber2))}
+
+.habit-top-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-bottom:32px}
+.habit-metric{text-align:center;padding:20px;background:rgba(247,242,232,0.03);border:1px solid rgba(247,242,232,0.06);border-radius:16px}
+.hm-n{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:700;color:var(--amber);line-height:1;margin-bottom:4px}
+.hm-l{font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;color:rgba(247,242,232,0.25)}
+
+.habit-calendar-label{font-size:0.68rem;letter-spacing:3px;text-transform:uppercase;color:rgba(247,242,232,0.3);margin-bottom:16px}
+.habit-month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:24px}
+.habit-day{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hd-label{font-size:0.58rem;letter-spacing:1px;color:rgba(247,242,232,0.2);text-transform:uppercase}
+.hd-circle{width:40px;height:40px;border-radius:50%;border:2px solid rgba(247,242,232,0.08);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;transition:all 0.2s;cursor:default}
+.hd-circle.done{background:linear-gradient(135deg,var(--amber),var(--amber2));border-color:transparent;color:var(--ink);box-shadow:0 4px 12px rgba(212,137,42,0.3)}
+.hd-circle.today{border-color:var(--amber);color:var(--amber);background:rgba(212,137,42,0.08);box-shadow:0 0 16px rgba(212,137,42,0.2)}
+.hd-circle.miss{background:rgba(122,46,26,0.15);border-color:rgba(122,46,26,0.2);color:rgba(247,242,232,0.2)}
+.hd-circle.empty{background:transparent;border-color:rgba(247,242,232,0.05);color:rgba(247,242,232,0.1)}
+
+.daily-goal-row{display:flex;align-items:center;justify-content:space-between;padding:20px;background:rgba(247,242,232,0.03);border:1px solid rgba(247,242,232,0.06);border-radius:14px;margin-bottom:20px}
+.dgr-left{display:flex;align-items:center;gap:14px}
+.dgr-icon{font-size:1.5rem}
+.dgr-text h4{font-size:0.9rem;font-weight:700;margin-bottom:2px}
+.dgr-text p{font-size:0.75rem;color:rgba(247,242,232,0.35)}
+.dgr-right{display:flex;gap:8px}
+.goal-btn{padding:7px 14px;border-radius:100px;border:1.5px solid rgba(247,242,232,0.1);background:transparent;font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;color:rgba(247,242,232,0.4);transition:all 0.15s}
+.goal-btn.active{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.goal-btn:hover:not(.active){border-color:rgba(247,242,232,0.25);color:var(--cream)}
+
+.freeze-row{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(212,137,42,0.05);border:1px solid rgba(212,137,42,0.15);border-radius:14px}
+.freeze-left{display:flex;align-items:center;gap:12px}
+.freeze-text h4{font-size:0.88rem;font-weight:700;color:var(--amber);margin-bottom:2px}
+.freeze-text p{font-size:0.72rem;color:rgba(247,242,232,0.35)}
+.freeze-btn{background:var(--amber);border:none;color:var(--ink);font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;padding:8px 18px;border-radius:100px;cursor:pointer;transition:all 0.15s}
+.freeze-btn:hover{background:var(--amber2);transform:translateY(-1px)}
+.freeze-btn:disabled{background:rgba(247,242,232,0.1);color:rgba(247,242,232,0.3);cursor:not-allowed;transform:none}
+
+/* REWARDS MILESTONES */
+.rewards-section{padding:0 60px 60px}
+.rewards-progress{background:rgba(247,242,232,0.03);border:1px solid rgba(247,242,232,0.07);border-radius:24px;padding:36px;position:relative;overflow:hidden}
+.rewards-progress::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--amber),rgba(247,242,232,0.1))}
+
+.next-reward-banner{background:linear-gradient(135deg,rgba(245,200,66,0.1),rgba(212,137,42,0.06));border:1px solid rgba(245,200,66,0.2);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.nrb-left{display:flex;align-items:center;gap:14px}
+.nrb-icon{font-size:2rem}
+.nrb-text h4{font-size:0.95rem;font-weight:700;color:var(--gold);margin-bottom:4px}
+.nrb-text p{font-size:0.8rem;color:rgba(247,242,232,0.5)}
+.nrb-days{font-family:'Fraunces',serif;font-size:2rem;font-weight:700;color:var(--gold)}
+.nrb-days span{font-size:0.75rem;font-family:'Syne',sans-serif;font-weight:600;color:rgba(247,242,232,0.35);display:block;text-align:center}
+
+.milestone-track{display:flex;gap:0;position:relative}
+.milestone-track::before{content:'';position:absolute;top:30px;left:30px;right:30px;height:2px;background:rgba(247,242,232,0.07);z-index:0}
+.milestone-track::after{content:'';position:absolute;top:30px;left:30px;width:30%;height:2px;background:linear-gradient(90deg,var(--gold),var(--amber));z-index:1;transition:width 1s ease}
+.ms-node{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;cursor:default}
+.msn-circle{width:60px;height:60px;border-radius:50%;border:2px solid rgba(247,242,232,0.1);background:rgba(14,12,8,0.9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;transition:all 0.3s}
+.ms-node.done .msn-circle{background:rgba(212,137,42,0.15);border-color:var(--amber)}
+.ms-node.active .msn-circle{background:rgba(245,200,66,0.1);border-color:var(--gold);box-shadow:0 0 20px rgba(245,200,66,0.2)}
+.msn-label{font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(247,242,232,0.25);font-weight:700}
+.ms-node.done .msn-label{color:var(--amber)}
+.ms-node.active .msn-label{color:var(--gold)}
+.msn-reward{font-size:0.72rem;color:rgba(247,242,232,0.35);text-align:center;line-height:1.4;max-width:90px}
+.ms-node.done .msn-reward{color:rgba(212,137,42,0.7)}
+.ms-node.active .msn-reward{color:rgba(247,242,232,0.65)}
+
+/* BOOKS READ */
+.books-section{padding:0 60px 48px}
+.books-finished{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.fin-book{cursor:pointer;transition:transform 0.15s}
+.fin-book:hover{transform:translateY(-6px)}
+.fin-book:active{transform:scale(0.94)}
+.fin-cover{width:100%;aspect-ratio:2/3;border-radius:6px 10px 10px 6px;position:relative;box-shadow:4px 8px 20px rgba(0,0,0,0.4)}
+.fin-cover::after{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,0.2);border-radius:6px 0 0 6px}
+.fin-title{font-size:0.72rem;font-weight:700;margin-top:8px;line-height:1.3;color:rgba(247,242,232,0.8)}
+.fin-author{font-size:0.65rem;color:rgba(247,242,232,0.3);margin-top:2px}
+.fin-check{position:absolute;top:8px;right:8px;background:var(--sage);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:white;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+
+/* ACTIVITY HEATMAP */
+.heatmap-section{padding:0 60px 64px}
+.heatmap-grid{display:grid;grid-template-columns:repeat(26,1fr);gap:4px;margin-top:20px}
+.h-cell{height:16px;border-radius:3px;background:rgba(247,242,232,0.06);transition:transform 0.1s;cursor:pointer}
+.h-cell:hover{transform:scale(1.3)}
+.h-cell.l1{background:rgba(212,137,42,0.25)}
+.h-cell.l2{background:rgba(212,137,42,0.5)}
+.h-cell.l3{background:rgba(212,137,42,0.75)}
+.h-cell.l4{background:var(--amber)}
+.heatmap-legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:0.72rem;color:rgba(247,242,232,0.25)}
+.lg-cell{width:14px;height:14px;border-radius:3px}
+
+/* ACHIEVEMENTS */
+.achieve-section{padding:0 60px 80px}
+.achieve-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.achieve-card{background:rgba(247,242,232,0.04);border:1px solid rgba(247,242,232,0.07);border-radius:18px;padding:24px;text-align:center;cursor:default;transition:all 0.15s;position:relative;overflow:hidden}
+.achieve-card:hover{background:rgba(247,242,232,0.07);transform:translateY(-3px)}
+.achieve-card.earned{border-color:rgba(212,137,42,0.3);background:rgba(212,137,42,0.06)}
+.achieve-card.earned::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(212,137,42,0.08),transparent 60%)}
+.achieve-icon{font-size:2.5rem;margin-bottom:12px;display:block;filter:grayscale(0.5)}
+.achieve-card.earned .achieve-icon{filter:none}
+.achieve-name{font-size:0.88rem;font-weight:700;margin-bottom:4px}
+.achieve-desc{font-size:0.72rem;color:rgba(247,242,232,0.35);line-height:1.5}
+.achieve-card:not(.earned){opacity:0.4}
+
+/* PLAN BADGE */
+.plan-status{background:rgba(212,137,42,0.08);border:1px solid rgba(212,137,42,0.2);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.ps-left{display:flex;align-items:center;gap:14px}
+.ps-icon{font-size:1.5rem}
+.ps-text h4{font-size:0.9rem;font-weight:700;color:var(--amber);margin-bottom:2px}
+.ps-text p{font-size:0.75rem;color:rgba(247,242,232,0.35)}
+.ps-upgrade{background:var(--amber);color:var(--ink);border:none;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;padding:8px 18px;border-radius:100px;cursor:pointer;transition:all 0.15s;text-decoration:none}
+.ps-upgrade:hover{background:var(--amber2)}
+
+footer{padding:40px 60px;border-top:1px solid rgba(247,242,232,0.07);display:flex;justify-content:space-between;align-items:center}
+
+@media(max-width:768px){
+  .topnav,.hero,.stats-section,.habit-section,.rewards-section,.books-section,.heatmap-section,.achieve-section,footer{padding-left:20px;padding-right:20px}
+  .hero{flex-direction:column}
+  .stats-grid,.achieve-grid{grid-template-columns:repeat(2,1fr)}
+  .books-finished{grid-template-columns:repeat(4,1fr)}
+  .heatmap-grid{grid-template-columns:repeat(13,1fr)}
+  .habit-top-row{grid-template-columns:1fr 1fr}
+  .milestone-track{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="logo">read<span>ly</span></a>
+  <div class="nav-links">
+    <a href="library.html" class="nav-btn">← Library</a>
+    <a href="reader.html" class="nav-btn primary">Read Now →</a>
+  </div>
+</nav>
+
+<!-- PROFILE HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="profile-avatar" id="avatarEl">R</div>
+    <div class="profile-name" id="profileName">Reader</div>
+    <div class="profile-sub" id="profileSub">Member since Jan 2025 · 7 books this month</div>
+    <div class="profile-badges">
+      <span class="badge badge-amber">🔥 7-Day Streak</span>
+      <span class="badge badge-sage">📚 18 Books Finished</span>
+      <span class="badge badge-gold">🏆 Streak Warrior</span>
+      <span class="badge badge-cream">🧠 Psychology Fan</span>
+    </div>
+  </div>
+
+  <div class="streak-card">
+    <span class="streak-fire">🔥</span>
+    <span class="streak-num" id="bigStreak">7</span>
+    <span class="streak-label">Day Streak</span>
+    <div class="streak-mini-grid" id="miniGrid"></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px">
+      <div class="day-cell-label">M</div><div class="day-cell-label">T</div>
+      <div class="day-cell-label">W</div><div class="day-cell-label">T</div>
+      <div class="day-cell-label">F</div><div class="day-cell-label">S</div>
+      <div class="day-cell-label">S</div>
+    </div>
+    <p style="font-size:0.72rem;color:rgba(247,242,232,0.2);margin-top:20px">Longest: 31 days 🏆</p>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icon">📖</span>
+      <div class="stat-n">18</div>
+      <div class="stat-l">Books Finished</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⏱️</span>
+      <div class="stat-n">312</div>
+      <div class="stat-l">Minutes Read</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🔥</span>
+      <div class="stat-n">31</div>
+      <div class="stat-l">Longest Streak</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">💰</span>
+      <div class="stat-n">₹50</div>
+      <div class="stat-l">Credits Earned</div>
+    </div>
+  </div>
+</div>
+
+<!-- HABIT BUILDER -->
+<div class="habit-section">
+  <div class="sec-head">
+    <div class="sec-title">Habit Builder</div>
+    <div class="sec-count">This week · 5 of 7 days</div>
+  </div>
+
+  <!-- Plan status -->
+  <div class="plan-status">
+    <div class="ps-left">
+      <span class="ps-icon">⭐</span>
+      <div class="ps-text">
+        <h4>Starter Plan · Active</h4>
+        <p>Upgrade to Pro to unlock streak freeze unlimited + all 2,400+ books</p>
+      </div>
+    </div>
+    <a href="index.html#pricing" class="ps-upgrade">Upgrade →</a>
+  </div>
+
+  <div class="habit-dashboard">
+    <div class="habit-top-row">
+      <div class="habit-metric">
+        <div class="hm-n" id="weeklyDays">5</div>
+        <div class="hm-l">Days This Week</div>
+      </div>
+      <div class="habit-metric">
+        <div class="hm-n">87%</div>
+        <div class="hm-l">Consistency Score</div>
+      </div>
+      <div class="habit-metric">
+        <div class="hm-n">17m</div>
+        <div class="hm-l">Avg Session Length</div>
+      </div>
+    </div>
+
+    <div class="habit-calendar-label">This week</div>
+    <div class="habit-month-grid" id="habitWeekGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Daily goal selector -->
+    <div class="daily-goal-row">
+      <div class="dgr-left">
+        <div class="dgr-icon">🎯</div>
+        <div class="dgr-text">
+          <h4>Daily Reading Goal</h4>
+          <p>We'll nudge you if you haven't read yet</p>
+        </div>
+      </div>
+      <div class="dgr-right">
+        <button class="goal-btn" onclick="setGoal(5,this)">5 min</button>
+        <button class="goal-btn active" onclick="setGoal(10,this)">10 min</button>
+        <button class="goal-btn" onclick="setGoal(20,this)">20 min</button>
+      </div>
+    </div>
+
+    <!-- Streak freeze -->
+    <div class="freeze-row">
+      <div class="freeze-left">
+        <span style="font-size:1.5rem">🧊</span>
+        <div class="freeze-text">
+          <h4>Streak Freeze Available</h4>
+          <p>Use to protect your streak if you miss a day this week · 1 remaining</p>
+        </div>
+      </div>
+      <button class="freeze-btn" id="freezeBtn" onclick="useFreeze()">Use Freeze</button>
+    </div>
+  </div>
+</div>
+
+<!-- REWARDS MILESTONES -->
+<div class="rewards-section">
+  <div class="sec-head">
+    <div class="sec-title">Consistency Rewards</div>
+    <div class="sec-count">Next reward in 7 days</div>
+  </div>
+
+  <div class="rewards-progress">
+    <!-- Next reward banner -->
+    <div class="next-reward-banner">
+      <div class="nrb-left">
+        <span class="nrb-icon">💎</span>
+        <div class="nrb-text">
+          <h4>10% off your next month</h4>
+          <p>You're 7 days away from your Day 14 milestone reward. Keep going!</p>
+        </div>
+      </div>
+      <div>
+        <div class="nrb-days">7 <span>days left</span></div>
+      </div>
+    </div>
+
+    <!-- Milestone track -->
+    <div class="milestone-track">
+      <div class="ms-node done">
+        <div class="msn-circle">🌱</div>
+        <div class="msn-label">Day 1</div>
+        <div class="msn-reward">First chapter<br>free</div>
+      </div>
+      <div class="ms-node done">
+        <div class="msn-circle">🔥</div>
+        <div class="msn-label">Day 7</div>
+        <div class="msn-reward">Streak freeze<br>activated</div>
+      </div>
+      <div class="ms-node active">
+        <div class="msn-circle">💎</div>
+        <div class="msn-label">Day 14</div>
+        <div class="msn-reward">10% off next<br>month</div>
+      </div>
+      <div class="ms-node">
+        <div class="msn-circle">📚</div>
+        <div class="msn-label">Day 30</div>
+        <div class="msn-reward">1 free premium<br>book</div>
+      </div>
+      <div class="ms-node">
+        <div class="msn-circle">⭐</div>
+        <div class="msn-label">Day 60</div>
+        <div class="msn-reward">20% off —<br>locked for life</div>
+      </div>
+      <div class="ms-node">
+        <div class="msn-circle">🏆</div>
+        <div class="msn-label">Day 100</div>
+        <div class="msn-reward">3 months free<br>+ badge</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKS FINISHED -->
+<div class="books-section">
+  <div class="sec-head">
+    <div class="sec-title">Books Finished</div>
+    <div class="sec-count">18 total</div>
+  </div>
+  <div class="books-finished">
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#0D2137,#1A4A7A)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">Thinking, Fast and Slow</div>
+      <div class="fin-author">Kahneman</div>
+    </div>
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#0A1F0F,#1E5C30)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">Atomic Habits</div>
+      <div class="fin-author">Clear</div>
+    </div>
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#1E0A00,#6B3000)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">Zero to One</div>
+      <div class="fin-author">Thiel</div>
+    </div>
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#201208,#7A4A1A)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">Meditations</div>
+      <div class="fin-author">Aurelius</div>
+    </div>
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#0F1520,#1E3A6E)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">Deep Work</div>
+      <div class="fin-author">Newport</div>
+    </div>
+    <div class="fin-book" onclick="goRead()">
+      <div class="fin-cover" style="background:linear-gradient(150deg,#1A3320,#2E7D52)"><div class="fin-check">✓</div></div>
+      <div class="fin-title">The Psychology of Money</div>
+      <div class="fin-author">Housel</div>
+    </div>
+  </div>
+</div>
+
+<!-- HEATMAP -->
+<div class="heatmap-section">
+  <div class="sec-head">
+    <div class="sec-title">Reading Activity</div>
+    <div class="sec-count">Last 6 months</div>
+  </div>
+  <div class="heatmap-grid" id="heatmapGrid"></div>
+  <div class="heatmap-legend">
+    <span>Less</span>
+    <div class="lg-cell" style="background:rgba(247,242,232,0.06)"></div>
+    <div class="lg-cell" style="background:rgba(212,137,42,0.25)"></div>
+    <div class="lg-cell" style="background:rgba(212,137,42,0.5)"></div>
+    <div class="lg-cell" style="background:rgba(212,137,42,0.75)"></div>
+    <div class="lg-cell" style="background:var(--amber)"></div>
+    <span>More</span>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS -->
+<div class="achieve-section">
+  <div class="sec-head">
+    <div class="sec-title">Achievements</div>
+    <div class="sec-count">8 of 16 earned</div>
+  </div>
+  <div class="achieve-grid">
+    <div class="achieve-card earned"><span class="achieve-icon">🌱</span><div class="achieve-name">First Page</div><div class="achieve-desc">Completed your very first reading session</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">🔥</span><div class="achieve-name">Week Warrior</div><div class="achieve-desc">Read 7 days in a row without missing</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">📚</span><div class="achieve-name">Book Finisher</div><div class="achieve-desc">Completed your first full book</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">🧠</span><div class="achieve-name">Deep Reader</div><div class="achieve-desc">Spent 30+ continuous minutes in one session</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">⚡</span><div class="achieve-name">Early Bird</div><div class="achieve-desc">Read before 7AM three times</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">🎯</span><div class="achieve-name">Category Explorer</div><div class="achieve-desc">Read books from 5 different categories</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">🏆</span><div class="achieve-name">Month Master</div><div class="achieve-desc">Maintained a 30-day streak</div></div>
+    <div class="achieve-card earned"><span class="achieve-icon">💰</span><div class="achieve-name">First Reward</div><div class="achieve-desc">Earned your first consistency discount</div></div>
+    <div class="achieve-card"><span class="achieve-icon">💎</span><div class="achieve-name">Diamond Streak</div><div class="achieve-desc">Reach a 100-day streak</div></div>
+    <div class="achieve-card"><span class="achieve-icon">📖</span><div class="achieve-name">Bookshelf Legend</div><div class="achieve-desc">Finish 25 books total</div></div>
+    <div class="achieve-card"><span class="achieve-icon">🌍</span><div class="achieve-name">Globetrotter</div><div class="achieve-desc">Read books from 10 countries of origin</div></div>
+    <div class="achieve-card"><span class="achieve-icon">👑</span><div class="achieve-name">Loyalty King</div><div class="achieve-desc">Reach Day 365 and earn lifetime discount</div></div>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="logo">read<span>ly</span></a>
+  <p style="font-size:0.75rem;color:rgba(247,242,232,0.15)">© 2025 Readly</p>
+</footer>
+
+<script>
+const SFX={ctx:null,init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)()},play(t){
+  try{this.init();const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);const n=c.currentTime;
+  if(t==='click'){o.frequency.setValueAtTime(700,n);o.frequency.exponentialRampToValueAtTime(350,n+0.07);g.gain.setValueAtTime(0.08,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.07);o.start(n);o.stop(n+0.07);}
+  else if(t==='cell'){o.frequency.setValueAtTime(800,n);o.frequency.exponentialRampToValueAtTime(1200,n+0.04);g.gain.setValueAtTime(0.06,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.04);o.start(n);o.stop(n+0.04);}
+  else if(t==='freeze'){[440,660,880].forEach((f,i)=>{const o2=c.createOscillator(),g2=c.createGain();o2.connect(g2);g2.connect(c.destination);const t2=n+i*0.07;o2.frequency.setValueAtTime(f,t2);g2.gain.setValueAtTime(0.1,t2);g2.gain.exponentialRampToValueAtTime(0.001,t2+0.12);o2.start(t2);o2.stop(t2+0.12);});}
+  }catch(e){}
+}};
+
+// Tactile all clickables
+document.querySelectorAll('.stat-card,.achieve-card,.fin-book,.nav-btn,a.nav-btn,.goal-btn').forEach(el=>{
+  el.addEventListener('mousedown',()=>{el.style.transition='transform 0.08s';el.style.transform='scale(0.95)'});
+  el.addEventListener('mouseup',()=>{el.style.transition='transform 0.15s';el.style.transform=''});
+  el.addEventListener('mouseleave',()=>{el.style.transition='transform 0.15s';el.style.transform=''});
+  el.addEventListener('click',()=>SFX.play('click'));
+});
+
+// Load profile
+const name=localStorage.getItem('readlyName')||'Reader';
+document.getElementById('profileName').textContent=name;
+document.getElementById('avatarEl').textContent=name[0].toUpperCase();
+
+const streak=parseInt(localStorage.getItem('readlyStreak')||'7');
+document.getElementById('bigStreak').textContent=streak;
+
+// Build mini streak grid (last 7 days)
+const miniGrid=document.getElementById('miniGrid');
+for(let i=0;i<7;i++){
+  const d=document.createElement('div');
+  d.className='day-cell'+(i<streak?(i===streak-1?' today':' done'):'');
+  miniGrid.appendChild(d);
+}
+
+// Build habit week grid
+const weekDays=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const weekStatus=['done','done','done','done','done','miss','today'];
+const weekGrid=document.getElementById('habitWeekGrid');
+weekDays.forEach((label,i)=>{
+  const dayEl=document.createElement('div');
+  dayEl.className='habit-day';
+  const s=weekStatus[i];
+  dayEl.innerHTML=`<div class="hd-label">${label}</div><div class="hd-circle ${s}">${s==='done'?'✓':s==='miss'?'✗':'→'}</div>`;
+  weekGrid.appendChild(dayEl);
+});
+
+// Build heatmap
+const grid=document.getElementById('heatmapGrid');
+const levels=['','l1','l2','l3','l4'];
+for(let i=0;i<182;i++){
+  const d=document.createElement('div');
+  const r=Math.random();
+  let cls='h-cell';
+  if(r>0.5) cls+=' '+levels[Math.floor(r*4)+1];
+  if(i>175) cls+=' l4';
+  d.className=cls;
+  d.addEventListener('click',()=>SFX.play('cell'));
+  grid.appendChild(d);
+}
+
+function goRead(){SFX.play('click');setTimeout(()=>window.location.href='reader.html',80);}
+
+function setGoal(mins, el){
+  SFX.play('click');
+  document.querySelectorAll('.goal-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  localStorage.setItem('readlyGoal', mins);
+}
+
+let freezeUsed=localStorage.getItem('readlyFreezeUsed')==='true';
+function useFreeze(){
+  if(freezeUsed)return;
+  SFX.play('freeze');
+  freezeUsed=true;
+  localStorage.setItem('readlyFreezeUsed','true');
+  const btn=document.getElementById('freezeBtn');
+  btn.textContent='Freeze Used ✓';
+  btn.disabled=true;
+  // Update the miss day to show frozen
+  const missCells=document.querySelectorAll('.hd-circle.miss');
+  missCells.forEach(c=>{c.textContent='🧊';c.style.borderColor='rgba(100,180,255,0.4)';c.style.color='rgba(100,180,255,0.8)';});
+}
+
+// Init freeze state
+if(freezeUsed){
+  const btn=document.getElementById('freezeBtn');
+  btn.textContent='Freeze Used ✓';
+  btn.disabled=true;
+}
+</script>
+</body>
+</html>

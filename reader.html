@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readly — Reading</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,700;1,9..144,400;1,9..144,700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0E0C08;--cream:#F7F2E8;--amber:#D4892A;--amber2:#F0A83C;--paper:#EDE5D2;--gold:#F5C842}
+body{font-family:'Fraunces',serif;background:var(--cream);color:var(--ink);transition:background 0.3s,color 0.3s}
+body.dark{background:#111008;color:var(--cream)}
+
+/* TOP BAR */
+.reader-top{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--cream);border-bottom:1px solid rgba(14,12,8,0.08);transition:background 0.3s,border-color 0.3s}
+body.dark .reader-top{background:#111008;border-color:rgba(247,242,232,0.07)}
+.back-btn{display:flex;align-items:center;gap:8px;color:rgba(14,12,8,0.4);font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;background:none;border:none;transition:color 0.15s;text-decoration:none}
+.back-btn:hover{color:var(--ink)}
+body.dark .back-btn{color:rgba(247,242,232,0.35)}
+body.dark .back-btn:hover{color:var(--cream)}
+.reader-book-info{text-align:center}
+.rbi-title{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:-0.2px}
+.rbi-chapter{font-family:'Syne',sans-serif;font-size:0.72rem;color:rgba(14,12,8,0.35);margin-top:2px;transition:color 0.3s}
+body.dark .rbi-chapter{color:rgba(247,242,232,0.3)}
+.reader-controls{display:flex;align-items:center;gap:12px}
+.ctrl-btn{background:rgba(14,12,8,0.06);border:none;border-radius:100px;padding:7px 16px;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;color:rgba(14,12,8,0.6);transition:all 0.15s;display:flex;align-items:center;gap:6px}
+body.dark .ctrl-btn{background:rgba(247,242,232,0.08);color:rgba(247,242,232,0.5)}
+.ctrl-btn:hover{background:rgba(14,12,8,0.1)}
+body.dark .ctrl-btn:hover{background:rgba(247,242,232,0.12)}
+.ctrl-btn:active{transform:scale(0.94)}
+.timer-chip{background:var(--amber);color:var(--ink);border-radius:100px;padding:7px 16px;font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.t-dot{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:0.5;animation:tdot 1s infinite}
+@keyframes tdot{0%,100%{opacity:0.5}50%{opacity:1}}
+
+/* PROGRESS */
+.reader-progress{position:fixed;top:56px;left:0;right:0;z-index:99;height:3px;background:rgba(14,12,8,0.06)}
+body.dark .reader-progress{background:rgba(247,242,232,0.07)}
+.rp-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber2));width:0%;transition:width 0.3s}
+
+/* HABIT MINI BAR */
+.habit-bar{position:fixed;top:59px;left:0;right:0;z-index:98;background:rgba(212,137,42,0.06);border-bottom:1px solid rgba(212,137,42,0.12);padding:6px 40px;display:flex;align-items:center;justify-content:space-between;font-family:'Syne',sans-serif;font-size:0.72rem;transition:all 0.3s}
+body.dark .habit-bar{background:rgba(212,137,42,0.04);border-color:rgba(212,137,42,0.08)}
+.hbar-left{display:flex;align-items:center;gap:16px;color:rgba(14,12,8,0.5)}
+body.dark .hbar-left{color:rgba(247,242,232,0.4)}
+.hbar-streak{color:var(--amber);font-weight:700;display:flex;align-items:center;gap:5px}
+.hbar-goal{display:flex;align-items:center;gap:8px}
+.hbar-progress{width:80px;height:4px;background:rgba(14,12,8,0.1);border-radius:2px;overflow:hidden}
+body.dark .hbar-progress{background:rgba(247,242,232,0.1)}
+.hbar-fill{height:100%;background:var(--amber);border-radius:2px;transition:width 0.5s ease}
+.hbar-right{color:rgba(14,12,8,0.4);display:flex;align-items:center;gap:6px}
+body.dark .hbar-right{color:rgba(247,242,232,0.3)}
+.hbar-reward{color:var(--gold);font-weight:700}
+
+/* CONTENT */
+.reader-wrap{max-width:680px;margin:0 auto;padding:116px 40px 160px}
+.ch-label{font-family:'Syne',sans-serif;font-size:0.68rem;letter-spacing:4px;text-transform:uppercase;color:rgba(14,12,8,0.3);margin-bottom:20px;transition:color 0.3s}
+body.dark .ch-label{color:rgba(247,242,232,0.25)}
+.ch-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:40px}
+.reader-text{font-size:1.18rem;line-height:1.9;color:rgba(14,12,8,0.82);font-weight:300;transition:color 0.3s}
+body.dark .reader-text{color:rgba(247,242,232,0.78)}
+.reader-text p{margin-bottom:30px}
+.reader-text p:first-of-type::first-letter{font-size:3.8rem;font-weight:700;float:left;line-height:0.78;margin-right:10px;margin-top:10px;color:var(--amber)}
+.reader-text blockquote{border-left:3px solid var(--amber);padding-left:28px;margin:40px 0;font-style:italic;font-size:1.1rem;color:rgba(14,12,8,0.6)}
+body.dark .reader-text blockquote{color:rgba(247,242,232,0.5)}
+.reader-text h3{font-size:1.3rem;font-weight:700;margin:40px 0 16px;letter-spacing:-0.5px}
+.reader-text strong{font-weight:700;color:var(--ink);transition:color 0.3s}
+body.dark .reader-text strong{color:var(--cream)}
+
+/* CHAPTER NAV */
+.ch-nav{display:flex;gap:12px;margin-top:60px;padding-top:40px;border-top:1px solid rgba(14,12,8,0.08)}
+body.dark .ch-nav{border-color:rgba(247,242,232,0.07)}
+.ch-nav-btn{flex:1;background:rgba(14,12,8,0.05);border:1.5px solid rgba(14,12,8,0.08);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all 0.15s;text-align:left;font-family:'Syne',sans-serif}
+body.dark .ch-nav-btn{background:rgba(247,242,232,0.04);border-color:rgba(247,242,232,0.08)}
+.ch-nav-btn:hover{background:rgba(14,12,8,0.08);border-color:rgba(14,12,8,0.15)}
+body.dark .ch-nav-btn:hover{background:rgba(247,242,232,0.07)}
+.ch-nav-btn:active{transform:scale(0.97)}
+.ch-nav-label{font-size:0.7rem;color:rgba(14,12,8,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;transition:color 0.3s}
+body.dark .ch-nav-label{color:rgba(247,242,232,0.25)}
+.ch-nav-title{font-size:0.9rem;font-weight:700;line-height:1.3;transition:color 0.3s}
+body.dark .ch-nav-title{color:var(--cream)}
+
+/* SETTINGS PANEL */
+.settings-panel{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--cream);border-top:1px solid rgba(14,12,8,0.1);padding:20px 40px;display:none;align-items:center;justify-content:center;gap:32px;transition:background 0.3s}
+body.dark .settings-panel{background:#1A180E;border-color:rgba(247,242,232,0.1)}
+.settings-panel.show{display:flex}
+.setting-group{display:flex;flex-direction:column;align-items:center;gap:8px}
+.setting-label{font-family:'Syne',sans-serif;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(14,12,8,0.35);transition:color 0.3s}
+body.dark .setting-label{color:rgba(247,242,232,0.3)}
+.font-btns,.speed-btns{display:flex;gap:8px}
+.setting-btn{padding:8px 16px;border-radius:100px;border:1.5px solid rgba(14,12,8,0.1);background:transparent;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;color:rgba(14,12,8,0.6)}
+body.dark .setting-btn{border-color:rgba(247,242,232,0.12);color:rgba(247,242,232,0.5)}
+.setting-btn.active{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.setting-btn:active{transform:scale(0.93)}
+.theme-toggle{width:52px;height:28px;background:rgba(14,12,8,0.1);border-radius:100px;cursor:pointer;border:none;position:relative;transition:background 0.2s}
+.theme-toggle::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;background:var(--ink);border-radius:50%;transition:left 0.2s,background 0.2s}
+body.dark .theme-toggle{background:rgba(247,242,232,0.15)}
+body.dark .theme-toggle::after{left:28px;background:var(--cream)}
+
+/* STREAK TOAST */
+.streak-toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--cream);padding:16px 28px;border-radius:18px;font-family:'Syne',sans-serif;font-size:0.88rem;display:flex;align-items:center;gap:16px;box-shadow:0 20px 60px rgba(14,12,8,0.35);z-index:999;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap}
+.streak-toast.show{transform:translateX(-50%) translateY(0)}
+.toast-main{display:flex;flex-direction:column;gap:4px}
+.toast-t span{color:var(--amber);font-weight:700}
+.toast-reward{font-size:0.72rem;color:var(--gold);display:flex;align-items:center;gap:5px}
+.toast-actions{display:flex;gap:8px}
+.toast-btn{padding:6px 14px;border-radius:100px;font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;border:none;transition:all 0.15s}
+.toast-btn-amber{background:var(--amber);color:var(--ink)}
+.toast-btn-ghost{background:rgba(247,242,232,0.1);color:rgba(247,242,232,0.6)}
+
+/* PAYWALL OVERLAY */
+.paywall-overlay{position:fixed;inset:0;z-index:500;background:rgba(14,12,8,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.paywall-overlay.show{display:flex}
+.paywall-card{background:var(--cream);color:var(--ink);border-radius:28px;padding:48px 40px;max-width:440px;width:90%;text-align:center;position:relative;box-shadow:0 40px 100px rgba(0,0,0,0.5)}
+.paywall-icon{font-size:3rem;margin-bottom:16px;display:block}
+.paywall-title{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;letter-spacing:-1px;margin-bottom:8px;line-height:1.1}
+.paywall-sub{font-size:0.9rem;color:rgba(14,12,8,0.5);margin-bottom:28px;line-height:1.6}
+.paywall-plans{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.pw-plan{padding:14px 20px;border-radius:14px;border:1.5px solid rgba(14,12,8,0.1);display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all 0.15s}
+.pw-plan:hover{border-color:var(--amber);background:rgba(212,137,42,0.05)}
+.pw-plan.featured{border-color:var(--amber);background:rgba(212,137,42,0.07)}
+.pw-plan-name{font-size:0.88rem;font-weight:700}
+.pw-plan-price{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--amber)}
+.pw-plan-feature{font-size:0.72rem;color:rgba(14,12,8,0.4)}
+.pw-cta{width:100%;padding:15px;background:var(--amber);border:none;border-radius:100px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.15s;color:var(--ink)}
+.pw-cta:hover{background:var(--amber2);transform:translateY(-2px)}
+.pw-dismiss{margin-top:14px;font-size:0.78rem;color:rgba(14,12,8,0.35);cursor:pointer;background:none;border:none;font-family:'Syne',sans-serif;width:100%}
+.pw-streak-badge{background:rgba(212,137,42,0.1);border:1px solid rgba(212,137,42,0.2);border-radius:100px;padding:6px 16px;font-size:0.75rem;font-weight:700;color:var(--amber);display:inline-block;margin-bottom:20px}
+
+/* BOOK INFO SIDEBAR */
+.book-sidebar{position:fixed;right:0;top:56px;bottom:0;width:280px;background:var(--cream);border-left:1px solid rgba(14,12,8,0.08);padding:28px;transform:translateX(100%);transition:transform 0.2s;z-index:50;overflow-y:auto}
+body.dark .book-sidebar{background:#111008;border-color:rgba(247,242,232,0.07)}
+.book-sidebar.open{transform:translateX(0)}
+.sidebar-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+.sidebar-author{font-size:0.8rem;color:rgba(14,12,8,0.4);margin-bottom:24px}
+body.dark .sidebar-author{color:rgba(247,242,232,0.35)}
+.chapters-list{display:flex;flex-direction:column;gap:4px}
+.ch-item{padding:12px 14px;border-radius:10px;cursor:pointer;transition:background 0.15s;font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:600;color:rgba(14,12,8,0.55);display:flex;align-items:center;gap:10px;justify-content:space-between}
+body.dark .ch-item{color:rgba(247,242,232,0.4)}
+.ch-item:hover{background:rgba(14,12,8,0.05)}
+body.dark .ch-item:hover{background:rgba(247,242,232,0.05)}
+.ch-item.active{background:rgba(212,137,42,0.1);color:var(--amber)}
+.ch-item.locked-ch{opacity:0.5}
+.ch-num{font-size:0.68rem;color:rgba(14,12,8,0.25);width:20px}
+body.dark .ch-num{color:rgba(247,242,232,0.2)}
+.ch-lock{font-size:0.7rem;color:rgba(14,12,8,0.25)}
+
+@media(max-width:768px){
+  .reader-wrap{padding:100px 24px 140px}
+  .reader-top{padding:0 20px}
+  .settings-panel{padding:16px 24px;gap:20px;flex-wrap:wrap}
+  .book-sidebar{width:100%}
+  .habit-bar{padding:6px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="reader-top">
+  <a href="library.html" class="back-btn">← Library</a>
+  <div class="reader-book-info">
+    <div class="rbi-title">Thinking, Fast and Slow</div>
+    <div class="rbi-chapter">Chapter 3 · The Lazy Controller</div>
+  </div>
+  <div class="reader-controls">
+    <div class="timer-chip">
+      <div class="t-dot"></div>
+      <span id="timerDisplay">0:00</span>
+    </div>
+    <button class="ctrl-btn" onclick="toggleSettings()">⚙ Settings</button>
+    <button class="ctrl-btn" onclick="toggleSidebar()">☰ Chapters</button>
+  </div>
+</div>
+
+<!-- HABIT MINI BAR -->
+<div class="habit-bar" id="habitBar">
+  <div class="hbar-left">
+    <div class="hbar-streak">🔥 <span id="hbarStreakNum">7</span> day streak</div>
+    <div class="hbar-goal">
+      <span>Goal:</span>
+      <div class="hbar-progress"><div class="hbar-fill" id="hbarFill" style="width:0%"></div></div>
+      <span id="hbarTime">0/10m</span>
+    </div>
+  </div>
+  <div class="hbar-right">
+    <span class="hbar-reward">⭐ Day 14 reward in 7 days</span>
+    <span>· <a href="profile.html" style="color:inherit;text-decoration:underline">View progress</a></span>
+  </div>
+</div>
+
+<div class="reader-progress"><div class="rp-fill" id="rpFill"></div></div>
+
+<!-- READER CONTENT -->
+<div class="reader-wrap" id="readerWrap">
+  <div class="ch-label">Chapter Three</div>
+  <h2 class="ch-title">The Lazy Controller</h2>
+  <div class="reader-text">
+    <p>
+      Most of us carry a quiet conviction that we are the deliberate authors of our own choices. We imagine an internal boardroom — a thoughtful executive weighing options before signing off on decisions. Daniel Kahneman spent decades dismantling this flattering self-portrait, and what he found beneath it is both humbling and liberating.
+    </p>
+    <p>
+      The mind, Kahneman argues, runs on two distinct operating modes. System 1 is the older, faster engine — automatic, associative, effortless. It is the system that reads the word "bank" and immediately summons a riverside or a financial institution depending on context. It never clocks in because it never clocks out.
+    </p>
+    <blockquote>
+      "Nothing in life is as important as you think it is, while you are thinking about it."
+      <br><small style="font-size:0.85rem;opacity:0.6;font-style:normal">— Daniel Kahneman</small>
+    </blockquote>
+    <p>
+      System 2 is the slower deliberate thinker — the one you consciously summon to solve a difficult arithmetic problem, parallel park in a tight space, or compare two competing job offers. Unlike System 1, it is effortful, sequential, and crucially, it is <strong>lazy</strong>. System 2 will offload to System 1 at the first opportunity, conserving cognitive energy like a bureaucrat protecting their lunch break.
+    </p>
+
+    <h3>The Walking Experiment</h3>
+    <p>
+      The experiment that crystallized this for Kahneman is disarmingly simple. Participants were asked to hold a sequence of digits in mind while walking. As the cognitive load increased, the walkers involuntarily slowed their pace. The body paid the tax the mind owed. Effort is a finite resource — and the systems that draw on it are in constant negotiation.
+    </p>
+    <p>
+      This finding has extraordinary implications for how we design decisions, structure environments, and understand the conditions under which we think clearly. When we are cognitively busy — rehearsing a phone number, managing a difficult emotion, resisting a craving — System 2 is depleted. And System 1 fills the gap, not always wisely.
+    </p>
+    <p>
+      Cognitive ease, Kahneman shows, is one of the most reliable triggers of System 1 dominance. When information arrives in a clean, familiar format — when a statement rhymes, when a typeface is easy to read, when we have encountered an idea before — we judge it as more credible, more pleasant, more true. Familiarity masquerades as insight. The feeling of knowing floods in before actual knowledge does.
+    </p>
+
+    <h3>Why This Matters For You</h3>
+    <p>
+      Understanding System 1 and System 2 is not merely an academic exercise. It is a practical lens through which to examine virtually every domain of life — from financial decisions and medical choices to relationship conflicts and creative work.
+    </p>
+    <p>
+      When we feel certain about a judgment, that certainty is usually System 1 speaking. When we feel the effort of thinking through a problem slowly, wrestling with contradictions and resisting the pull of intuition — that is System 2 doing its work. The skill, Kahneman suggests, is not to suppress one system in favor of the other, but to recognize which is operating at any given moment.
+    </p>
+    <p>
+      The lazy controller is not a flaw in our design. It is the result of a million years of evolutionary optimization. System 2 is expensive. System 1 is efficient. The trouble is that the world we evolved to navigate — one of immediate physical threats and clear social hierarchies — looks very little like the world of quarterly earnings reports, probability statistics, and 400-page terms of service agreements.
+    </p>
+    <p>
+      We were built for one world and deposited into another. Thinking, Fast and Slow is the manual no one handed us on arrival.
+    </p>
+  </div>
+
+  <!-- CHAPTER NAV -->
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="prevChapter()">
+      <div class="ch-nav-label">← Previous</div>
+      <div class="ch-nav-title">Chapter 2 · Attention and Effort</div>
+    </button>
+    <button class="ch-nav-btn" style="text-align:right" onclick="nextChapter()">
+      <div class="ch-nav-label">Next →</div>
+      <div class="ch-nav-title">Chapter 4 · The Associative Machine</div>
+    </button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="book-sidebar" id="sidebar">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div style="font-family:'Syne',sans-serif;font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:rgba(14,12,8,0.3)">Contents</div>
+    <button onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:rgba(14,12,8,0.3)">×</button>
+  </div>
+  <div class="sidebar-title">Thinking, Fast and Slow</div>
+  <div class="sidebar-author">Daniel Kahneman · 499 pages</div>
+  <div style="background:rgba(212,137,42,0.08);border:1px solid rgba(212,137,42,0.15);border-radius:10px;padding:10px 12px;margin-bottom:16px;font-family:'Syne',sans-serif;font-size:0.75rem;color:rgba(14,12,8,0.6)">
+    📖 Free chapters: 1–5 · <span style="color:var(--amber);font-weight:700">Starter</span> for all
+  </div>
+  <div class="chapters-list">
+    <div class="ch-item" onclick="navChapter(this,false)"><span class="ch-num">00</span>Introduction</div>
+    <div class="ch-item" onclick="navChapter(this,false)"><span class="ch-num">01</span>The Characters of the Story</div>
+    <div class="ch-item" onclick="navChapter(this,false)"><span class="ch-num">02</span>Attention and Effort</div>
+    <div class="ch-item active" onclick="navChapter(this,false)"><span class="ch-num">03</span>The Lazy Controller</div>
+    <div class="ch-item" onclick="navChapter(this,false)"><span class="ch-num">04</span>The Associative Machine</div>
+    <div class="ch-item" onclick="navChapter(this,false)"><span class="ch-num">05</span>Cognitive Ease</div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">06</span>Norms, Surprises...<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">07</span>Jumping to Conclusions<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">08</span>How Judgments Happen<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">09</span>An Easier Question<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">10</span>The Law of Small Numbers<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">11</span>Anchors<span class="ch-lock">🔒</span></div>
+    <div class="ch-item locked-ch" onclick="navChapter(this,true)"><span class="ch-num">12</span>The Science of Availability<span class="ch-lock">🔒</span></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="setting-group">
+    <div class="setting-label">Font Size</div>
+    <div class="font-btns">
+      <button class="setting-btn" onclick="setFont(1.0,this)">A−</button>
+      <button class="setting-btn active" onclick="setFont(1.18,this)">A</button>
+      <button class="setting-btn" onclick="setFont(1.35,this)">A+</button>
+    </div>
+  </div>
+  <div class="setting-group">
+    <div class="setting-label">Line Height</div>
+    <div class="speed-btns">
+      <button class="setting-btn" onclick="setLine(1.5,this)">Compact</button>
+      <button class="setting-btn active" onclick="setLine(1.9,this)">Normal</button>
+      <button class="setting-btn" onclick="setLine(2.3,this)">Airy</button>
+    </div>
+  </div>
+  <div class="setting-group">
+    <div class="setting-label">Theme</div>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"></button>
+  </div>
+  <div class="setting-group">
+    <div class="setting-label">Sound</div>
+    <button class="setting-btn active" id="soundBtn" onclick="toggleSound(this)">On</button>
+  </div>
+</div>
+
+<!-- STREAK TOAST -->
+<div class="streak-toast" id="toast">
+  <span style="font-size:1.5rem">🔥</span>
+  <div class="toast-main">
+    <div class="toast-t"><span>Day 8 complete!</span> You hit your 10-minute goal.</div>
+    <div class="toast-reward">⭐ 6 more days until your 10% discount reward</div>
+  </div>
+  <div class="toast-actions">
+    <button class="toast-btn toast-btn-amber" onclick="goProfile()">View Progress</button>
+    <button class="toast-btn toast-btn-ghost" onclick="dismissToast()">✕</button>
+  </div>
+</div>
+
+<!-- PAYWALL OVERLAY -->
+<div class="paywall-overlay" id="paywallOverlay">
+  <div class="paywall-card">
+    <span class="paywall-icon">📚</span>
+    <div class="pw-streak-badge">🔥 Your 7-day streak earns you 10% off today</div>
+    <h2 class="paywall-title">Unlock the full book</h2>
+    <p class="paywall-sub">You've read the free chapters. To continue reading all 36 chapters of Thinking, Fast and Slow — and 2,400+ other books — upgrade your plan.</p>
+    <div class="paywall-plans">
+      <div class="pw-plan" onclick="selectPlan('starter')">
+        <div>
+          <div class="pw-plan-name">Starter</div>
+          <div class="pw-plan-feature">500+ books · Streak freeze</div>
+        </div>
+        <div class="pw-plan-price">₹149/mo</div>
+      </div>
+      <div class="pw-plan featured" onclick="selectPlan('pro')">
+        <div>
+          <div class="pw-plan-name">Pro ⭐</div>
+          <div class="pw-plan-feature">Full library · Unlimited freezes · Max rewards</div>
+        </div>
+        <div class="pw-plan-price">₹299/mo</div>
+      </div>
+    </div>
+    <button class="pw-cta" onclick="upgradePlan()">Upgrade & Continue Reading →</button>
+    <button class="pw-dismiss" onclick="dismissPaywall()">Maybe later — go back to library</button>
+  </div>
+</div>
+
+<script>
+// Sound
+let soundOn=true;
+const SFX={ctx:null,init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)()},play(t){
+  if(!soundOn)return;
+  try{this.init();const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);const n=c.currentTime;
+  if(t==='click'){o.frequency.setValueAtTime(700,n);o.frequency.exponentialRampToValueAtTime(350,n+0.07);g.gain.setValueAtTime(0.08,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.07);o.start(n);o.stop(n+0.07);}
+  else if(t==='flip'){o.type='square';o.frequency.setValueAtTime(200,n);o.frequency.exponentialRampToValueAtTime(120,n+0.04);g.gain.setValueAtTime(0.06,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.04);o.start(n);o.stop(n+0.04);}
+  else if(t==='streak'){[440,554,659,880].forEach((f,i)=>{const o2=c.createOscillator(),g2=c.createGain();o2.connect(g2);g2.connect(c.destination);const t2=n+i*0.08;o2.frequency.setValueAtTime(f,t2);g2.gain.setValueAtTime(0.09,t2);g2.gain.exponentialRampToValueAtTime(0.001,t2+0.18);o2.start(t2);o2.stop(t2+0.18);});}
+  else if(t==='setting'){o.frequency.setValueAtTime(1000,n);o.frequency.exponentialRampToValueAtTime(1200,n+0.06);g.gain.setValueAtTime(0.06,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.06);o.start(n);o.stop(n+0.06);}
+  }catch(e){}
+}};
+
+// Timer & Habit progress
+const goalMins = parseInt(localStorage.getItem('readlyGoal')||'10');
+let secs=0,timerInterval,streakShown=false;
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    secs++;
+    const m=Math.floor(secs/60),s=secs%60;
+    document.getElementById('timerDisplay').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    // Update habit bar
+    const pct=Math.min((secs/(goalMins*60))*100,100);
+    document.getElementById('hbarFill').style.width=pct+'%';
+    document.getElementById('hbarTime').textContent=`${m}/${goalMins}m`;
+    // Update reading progress
+    updateProgress();
+    // Streak at goal time (demo: 8s for demo)
+    if(secs===8&&!streakShown){streakShown=true;showStreak();}
+  },1000);
+}
+
+function updateProgress(){
+  const scrollTop=document.documentElement.scrollTop||document.body.scrollTop;
+  const docH=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  const scrollPct=docH>0?scrollTop/docH:0;
+  const timerPct=Math.min(secs/(goalMins*60),1);
+  const pct=Math.max(scrollPct,timerPct)*100;
+  document.getElementById('rpFill').style.width=Math.min(pct,100)+'%';
+}
+
+document.addEventListener('scroll',updateProgress);
+
+function showStreak(){
+  SFX.play('streak');
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  const s=parseInt(localStorage.getItem('readlyStreak')||'7')+1;
+  localStorage.setItem('readlyStreak',s);
+  // Auto-hide after 7s
+  setTimeout(()=>t.classList.remove('show'),7000);
+}
+
+function dismissToast(){document.getElementById('toast').classList.remove('show');}
+function goProfile(){window.location.href='profile.html';}
+
+// Streak bar init
+const streakVal=parseInt(localStorage.getItem('readlyStreak')||'7');
+document.getElementById('hbarStreakNum').textContent=streakVal;
+
+// Tactile buttons
+document.querySelectorAll('button,.ch-nav-btn').forEach(el=>{
+  el.addEventListener('mousedown',()=>{el.style.transition='transform 0.08s';el.style.transform='scale(0.95)'});
+  el.addEventListener('mouseup',()=>{el.style.transition='transform 0.15s';el.style.transform='scale(1)'});
+  el.addEventListener('mouseleave',()=>{el.style.transition='transform 0.15s';el.style.transform='scale(1)'});
+  el.addEventListener('click',()=>SFX.play('click'));
+});
+
+// Settings
+let settingsOpen=false,sidebarOpen=false;
+function toggleSettings(){
+  SFX.play('click');
+  settingsOpen=!settingsOpen;
+  document.getElementById('settingsPanel').classList.toggle('show',settingsOpen);
+}
+function toggleSidebar(){
+  SFX.play('click');
+  sidebarOpen=!sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('open',sidebarOpen);
+}
+
+function setFont(size,el){
+  SFX.play('setting');
+  document.querySelectorAll('.font-btns .setting-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.reader-text').style.fontSize=size+'rem';
+}
+function setLine(lh,el){
+  SFX.play('setting');
+  document.querySelectorAll('.speed-btns .setting-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.reader-text').style.lineHeight=lh;
+}
+function toggleTheme(){SFX.play('click');document.body.classList.toggle('dark');}
+function toggleSound(el){soundOn=!soundOn;el.textContent=soundOn?'On':'Off';el.classList.toggle('active',soundOn);}
+
+function navChapter(el,isLocked){
+  if(isLocked){showPaywall();return;}
+  SFX.play('flip');
+  document.querySelectorAll('.ch-item').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  toggleSidebar();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function prevChapter(){SFX.play('flip');window.scrollTo({top:0,behavior:'instant'});}
+function nextChapter(){SFX.play('flip');window.scrollTo({top:0,behavior:'instant'});}
+
+// Paywall
+function showPaywall(){
+  SFX.play('click');
+  document.getElementById('paywallOverlay').classList.add('show');
+}
+function dismissPaywall(){
+  document.getElementById('paywallOverlay').classList.remove('show');
+  window.location.href='library.html';
+}
+function selectPlan(p){
+  document.querySelectorAll('.pw-plan').forEach(el=>el.classList.remove('featured'));
+  event.currentTarget.classList.add('featured');
+}
+function upgradePlan(){
+  SFX.play('streak');
+  window.location.href='index.html#pricing';
+}
+
+startTimer();
+</script>
+</body>
+</html>
